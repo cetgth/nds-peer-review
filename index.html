@@ -385,7 +385,7 @@ function reviewForm(t){
 
 /* ---------- start ---------- */
 function boot(){
-  if (!API || /YOUR_/.test(API)){ app.textContent = ''; app.appendChild(el('div', {cls:'center', text:'config.js 의 PEER_API 주소가 비어 있습니다.'})); return; }
+  if (!API || /YOUR_/.test(API)){ app.textContent = ''; app.appendChild(el('div', {cls:'center'}, [bi('아직 준비 중입니다. 수업 시간에 다시 열어 주세요.', 'Not ready yet. Please open it again in class.', true)])); return; }
   loadConfig(true).catch(function(){
     app.textContent = '';
     app.appendChild(el('div', {cls:'card'}, [
