@@ -34,6 +34,8 @@ th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertic
 th{font-size:12px;color:var(--muted);font-weight:600;background:#fafafa;position:sticky;top:0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tr.low td{background:#fffafa}
+tr.staff td{background:#f3f7f6;color:#0f4f49}
+tr.low.staff td{background:#fdf6ec}
 .bar{height:7px;background:#eceef1;border-radius:9px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-left:6px}
 .bar i{display:block;height:100%;background:var(--acc)}
 .muted{color:var(--muted)}
@@ -152,26 +154,46 @@ Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-tab]')
   };
 });
 
-function stats(){
-  var req = D.teams.length - 1, byRater = {}, byTeam = {};
+// a rater whose group is not a rated team (e.g. 교수·TA) rates every team
+function isTeam(id){ return D.teams.some(function(t){ return t.id === id; }); }
+function teamStats(reviews){
+  var byTeam = {};
   D.teams.forEach(function(t){ byTeam[t.id] = {t:t, rows:[], heard:{}}; t.members.forEach(function(m){ byTeam[t.id].heard[m] = 0; }); });
-  D.reviews.forEach(function(r){
-    var k = r.team + '|' + r.name; (byRater[k] = byRater[k] || []).push(r);
+  reviews.forEach(function(r){
     var bt = byTeam[r.target]; if (!bt) return;
     bt.rows.push(r); r.heard.forEach(function(m){ if (m in bt.heard) bt.heard[m]++; });
   });
-  var part = D.students.map(function(s){
-    var rs = byRater[s.team + '|' + s.name] || [];
-    var last = rs.reduce(function(a, r){ return r.ts > a ? r.ts : a; }, '');
-    return {s:s, n:rs.length, req:req, clen:Math.round(mean(rs.map(function(r){ return r.comment.length; }))), last:last};
-  });
-  var teams = D.teams.map(function(t){
+  return D.teams.map(function(t){
     var rows = byTeam[t.id].rows;
     var crit = CN.map(function(_, i){ return mean(rows.map(function(r){ return r.scores[i]; })); });
     var grp = GROUPS.map(function(g){ return mean(rows.map(function(r){ return mean(r.scores.slice(g.from, g.to)); })); });
     return {t:t, n:rows.length, crit:crit, grp:grp, all:mean(rows.map(function(r){ return mean(r.scores); })), heard:byTeam[t.id].heard, rows:rows};
   });
-  return {req:req, part:part, teams:teams};
+}
+function stats(){
+  var nT = D.teams.length, byRater = {};
+  D.reviews.forEach(function(r){ var k = r.team + '|' + r.name; (byRater[k] = byRater[k] || []).push(r); });
+  var part = D.students.map(function(s){
+    var staff = !isTeam(s.team), rs = byRater[s.team + '|' + s.name] || [];
+    var last = rs.reduce(function(a, r){ return r.ts > a ? r.ts : a; }, '');
+    return {s:s, staff:staff, n:rs.length, req: staff ? nT : nT - 1, clen:Math.round(mean(rs.map(function(r){ return r.comment.length; }))), last:last};
+  });
+  var stuRev = D.reviews.filter(function(r){ return isTeam(r.team); });
+  var staffRev = D.reviews.filter(function(r){ return !isTeam(r.team); });
+  return {req:nT - 1, part:part, stu:part.filter(function(p){ return !p.staff; }), nStuRev:stuRev.length,
+          teams:teamStats(stuRev), staffTeams:teamStats(staffRev), nStaffRev:staffRev.length, all:teamStats(D.reviews)};
+}
+
+function teamTable(box, list){
+  var tb2 = el('tbody');
+  list.forEach(function(x){
+    var heard = Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' · ');
+    tb2.appendChild(el('tr', null, [el('td', {text:x.t.id}), el('td', {text:x.t.name}), el('td', {cls:'num', text:String(x.n)})]
+      .concat(x.crit.map(function(c){ return el('td', {cls:'num', text:f2(c)}); }))
+      .concat(x.grp.map(function(c){ return el('td', {cls:'num', style:'font-weight:700;background:#f3f7f6', text:f2(c)}); }))
+      .concat([el('td', {cls:'num', style:'font-weight:700', text:f2(x.all)}), el('td', {text:heard || '—'})])));
+  });
+  box.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(GN).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 3 + CN.length + GN.length ? 'num' : '', text:h}); }))]), tb2]));
 }
 
 function render(){
@@ -181,10 +203,10 @@ function render(){
   if (document.activeElement !== $('openAt')) $('openAt').value = toLocal(D.openAt);
   if (document.activeElement !== $('closeAt')) $('closeAt').value = toLocal(D.closeAt);
 
-  var full = st.part.filter(function(p){ return p.n >= p.req; }).length;
-  var zero = st.part.filter(function(p){ return p.n === 0; }).length;
+  var full = st.stu.filter(function(p){ return p.n >= p.req; }).length;
+  var zero = st.stu.filter(function(p){ return p.n === 0; }).length;
   var tiles = $('tiles'); tiles.textContent = '';
-  [[D.reviews.length + ' / ' + (st.part.length * st.req), '제출된 평가 / 전체 필요 수'], [full + ' / ' + st.part.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생'], [st.req, '학생 1명이 평가할 팀 수 (자기 팀 제외)']]
+  [[st.nStuRev + ' / ' + (st.stu.length * st.req), '학생 평가 제출 / 전체 필요 수'], [full + ' / ' + st.stu.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생'], [st.req, '학생 1명이 평가할 팀 수 (자기 팀 제외)']]
     .forEach(function(x){ tiles.appendChild(el('div', {cls:'tile'}, [el('div', {cls:'v', text:String(x[0])}), el('div', {cls:'k', text:x[1]})])); });
 
   // participation
@@ -193,31 +215,27 @@ function render(){
   st.part.forEach(function(p){
     var pct = p.req ? Math.round(100 * p.n / p.req) : 0;
     var bar = el('span', {cls:'bar'}, [el('i', {style:'width:' + Math.min(100, pct) + '%'})]);
-    tb.appendChild(el('tr', {cls: p.n < p.req ? 'low' : ''}, [
+    tb.appendChild(el('tr', {cls: (p.n < p.req ? 'low' : '') + (p.staff ? ' staff' : '')}, [
       el('td', {text:p.s.team}), el('td', {text:p.s.name}), el('td', {text:(p.s.sid || '—') + (p.s.bound ? ' *' : '')}),
       el('td', {cls:'num'}, [p.n + ' / ' + p.req, bar]), el('td', {cls:'num', text:pct + '%'}),
       el('td', {cls:'num', text:isNaN(p.clen) ? '–' : String(p.clen)}), el('td', {text:p.last ? p.last.slice(5, 16) : '—'})
     ]));
   });
   tp.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '이름', '학번', '평가한 팀', '수행률', '코멘트 평균 글자 수', '마지막 제출'].map(function(h, i){ return el('th', {cls: i >= 3 && i <= 5 ? 'num' : '', text:h}); }))]), tb]));
-  tp.appendChild(el('div', {cls:'legend', text:'* 명단에 학번이 없어 학생이 처음 입력한 학번으로 등록됨 (틀렸으면 시트 Students 탭의 "등록 학번" 칸을 지우면 다시 입력 가능). 붉은 줄 = 아직 모든 팀을 평가하지 않음.'}));
+  tp.appendChild(el('div', {cls:'legend', text:'교수·TA 줄은 모든 팀(' + D.teams.length + '팀)을 평가하며 위 학생 통계에는 들어가지 않음. * 명단에 학번이 없어 처음 입력한 번호로 등록됨 (틀렸으면 시트 Students 탭의 "등록 학번" 칸을 지우면 다시 입력 가능). 붉은 줄 = 아직 모든 팀을 평가하지 않음.'}));
 
   // team results
   var tt = $('tab-team'); tt.textContent = '';
-  var tb2 = el('tbody');
-  st.teams.forEach(function(x){
-    var heard = Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' · ');
-    tb2.appendChild(el('tr', null, [el('td', {text:x.t.id}), el('td', {text:x.t.name}), el('td', {cls:'num', text:String(x.n)})]
-      .concat(x.crit.map(function(c){ return el('td', {cls:'num', text:f2(c)}); }))
-      .concat(x.grp.map(function(c){ return el('td', {cls:'num', style:'font-weight:700;background:#f3f7f6', text:f2(c)}); }))
-      .concat([el('td', {cls:'num', style:'font-weight:700', text:f2(x.all)}), el('td', {text:heard || '—'})])));
-  });
-  tt.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(GN).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 3 + CN.length + GN.length ? 'num' : '', text:h}); }))]), tb2]));
-  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 발표 = C1–C3, 연구 내용 = C4–C8. 묶음 평균·전체 평균 = 평가 1건마다 해당 항목 평균을 낸 뒤 평가들끼리 평균. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
+  tt.appendChild(el('h3', {text:'학생 평가 (' + st.nStuRev + '건)'}));
+  teamTable(tt, st.teams);
+  tt.appendChild(el('h3', {style:'margin-top:22px', text:'교수·TA 평가 (' + st.nStaffRev + '건)'}));
+  teamTable(tt, st.staffTeams);
+  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 발표 = C1–C3, 연구 내용 = C4–C8. 묶음 평균·전체 평균 = 평가 1건마다 해당 항목 평균을 낸 뒤 평가들끼리 평균. 학생 평가와 교수·TA 평가는 따로 계산. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
+
 
   // comments
   var tc = $('tab-cmt'); tc.textContent = '';
-  st.teams.forEach(function(x){
+  st.all.forEach(function(x){
     tc.appendChild(el('h3', {text:(/^\d+$/.test(x.t.id) ? x.t.id + '팀' : x.t.id) + (x.t.name ? ' · ' + x.t.name : '') + '  (' + x.n + '건)'}));
     if (!x.rows.length) tc.appendChild(el('div', {cls:'muted cm', text:'아직 없음'}));
     x.rows.forEach(function(r){
@@ -233,7 +251,7 @@ function csv(name, header, rows){
   document.body.appendChild(a); a.click(); a.remove();
 }
 $('csvPart').onclick = function(){ var st = stats(); csv('peer_review_participation.csv', ['팀', '이름', '학번', '평가한 팀 수', '평가할 팀 수', '수행률(%)', '코멘트 평균 글자 수', '마지막 제출'], st.part.map(function(p){ return [p.s.team, p.s.name, p.s.sid, p.n, p.req, p.req ? Math.round(100 * p.n / p.req) : 0, isNaN(p.clen) ? '' : p.clen, p.last]; })); };
-$('csvTeam').onclick = function(){ var st = stats(); csv('peer_review_team_results.csv', ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(GN).concat(['전체 평균']).concat(['팀원별 설명 들음 횟수']), st.teams.map(function(x){ return [x.t.id, x.t.name, x.n].concat(x.crit.map(f2)).concat(x.grp.map(f2)).concat([f2(x.all), Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' / ')]); })); };
+$('csvTeam').onclick = function(){ var st = stats(); csv('peer_review_team_results.csv', ['평가자', '팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(GN).concat(['전체 평균']).concat(['팀원별 설명 들음 횟수']), [['학생', st.teams], ['교수·TA', st.staffTeams]].reduce(function(acc, g){ return acc.concat(g[1].map(function(x){ return [g[0], x.t.id, x.t.name, x.n].concat(x.crit.map(f2)).concat(x.grp.map(f2)).concat([f2(x.all), Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' / ')]); })); }, [])); };
 $('csvAll').onclick = function(){ csv('peer_review_all.csv', ['제출 시각', '평가자 팀', '평가자', '학번', '대상 팀'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['들은 팀원', '코멘트', '수정 횟수']), D.reviews.map(function(r){ return [r.ts, r.team, r.name, r.sid, r.target].concat(r.scores).concat([r.heard.join(' / '), r.comment, r.edits]); })); };
 
 if ($('key').value) refresh();

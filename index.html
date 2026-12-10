@@ -51,13 +51,12 @@ details.guide summary::-webkit-details-marker{display:none}
 details.guide summary:after{content:"▾";float:right;color:var(--muted)}
 details.guide[open] summary:after{content:"▴"}
 .guide ol{margin:0 0 6px;padding-left:20px}
-.grp{margin:22px 0 0;padding:0 0 6px;border-bottom:1px solid var(--line);color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.02em}
+.gbox{border:1px solid #d1d5db;border-radius:12px;padding:0 12px 10px;margin-top:14px}
+.scale + .gbox, .guide .gbox:first-child{margin-top:8px}
+.grp{margin:12px 0 0;padding:0 0 8px;border-bottom:1px solid var(--line);color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.02em}
 .grp .en{color:var(--acc);opacity:.75;font-weight:600}
-.scale + .grp, .guide .grp:first-child{margin-top:8px}
 .grp + .crit{border-top:0}
-.guide .grp + ol{margin-top:8px}
-.crit + .grp, .gblock + .gblock{margin-top:30px;padding-top:24px;border-top:2px solid #d1d5db}
-.gblock + .gblock .grp{margin-top:0}
+.guide .grp + ol{margin-top:8px;margin-bottom:0}
 .guide li{margin:0 0 8px}
 .guide .rules{border-top:1px solid var(--line);padding:10px 0 12px;margin:0;font-size:14px;list-style:none}
 .guide .rules li{margin-bottom:6px;padding-left:14px;position:relative}
@@ -222,7 +221,7 @@ function loadConfig(first){
     renderStatus(); lastState = S.state;
     if (first){
       var me = load('npr_me');
-      if (me && findTeam(me.team) && findTeam(me.team).members.indexOf(me.name) >= 0) doLogin(me, true);
+      if (me && findGroup(me.team) && findGroup(me.team).members.indexOf(me.name) >= 0) doLogin(me, true);
       else renderLogin();
     } else if (S.me && S.openId === null) renderMain();
   });
@@ -230,6 +229,9 @@ function loadConfig(first){
 function teamNo(id){ return /^\d+$/.test(id) ? id + '팀' : id; }
 function teamLabel(t){ return teamNo(t.id) + (t.name ? ' · ' + t.name : ''); }
 function findTeam(id){ var t = S.cfg.teams; for (var i = 0; i < t.length; i++) if (t[i].id === id) return t[i]; return null; }
+// rater-only groups (e.g. 교수·TA): not rated, rate every team
+function findGroup(id){ var t = findTeam(id); if (t) return t; var g = S.cfg.raters || []; for (var i = 0; i < g.length; i++) if (g[i].id === id) return g[i]; return null; }
+function raterLabel(g){ return g.id + (g.id === '교수·TA' ? ' · Faculty/TA' : ''); }
 setInterval(function(){ if (S.cfg && !S.saving) loadConfig(false).catch(function(){}); }, 60000);
 
 /* ---------- login ---------- */
@@ -239,17 +241,23 @@ function renderLogin(msg){
   var c = S.cfg, saved = load('npr_me') || {};
   var teamSel = el('select', {id:'teamSel'}, [el('option', {value:'', text:'— 팀 선택 / Select your team —'})].concat(c.teams.map(function(t){
     return el('option', {value:t.id, text: teamLabel(t)});
+  })).concat((c.raters || []).map(function(g){
+    return el('option', {value:g.id, text: raterLabel(g)});
   })));
   var nameSel = el('select', {id:'nameSel'});
   var sid = el('input', {type:'tel', id:'sid', inputmode:'numeric', autocomplete:'off', placeholder:'예: 20231234'});
+  var sidLabel = el('label', {cls:'f', 'for':'sid'}, [bi('학번', 'Student ID')]);
   function fillNames(){
     nameSel.textContent = '';
     nameSel.appendChild(el('option', {value:'', text:'— 이름 선택 / Select your name —'}));
-    var t = findTeam(teamSel.value); if (!t) return;
+    var staff = !!teamSel.value && !findTeam(teamSel.value);
+    sidLabel.textContent = ''; sidLabel.appendChild(staff ? bi('번호 (처음 입력한 번호로 등록)', 'ID number (the first number you enter is kept)') : bi('학번', 'Student ID'));
+    sid.placeholder = staff ? '예: 사번 또는 학번' : '예: 20231234';
+    var t = findGroup(teamSel.value); if (!t) return;
     t.members.forEach(function(m){ nameSel.appendChild(el('option', {value:m, text:m})); });
   }
   teamSel.addEventListener('change', fillNames);
-  if (saved.team && findTeam(saved.team)){ teamSel.value = saved.team; fillNames(); if (saved.name) nameSel.value = saved.name; }
+  if (saved.team && findGroup(saved.team)){ teamSel.value = saved.team; fillNames(); if (saved.name) nameSel.value = saved.name; }
   if (saved.sid) sid.value = saved.sid;
   var msgBox = el('div', {cls:'msg err', hidden: msg ? null : 'hidden', text: msg || ''});
   var go = el('button', {cls:'btn', type:'submit', text:'시작하기 · Start'});
@@ -264,7 +272,7 @@ function renderLogin(msg){
     el('div', {style:'font-weight:700;font-size:16px'}, [bi('내 정보 입력', 'Who are you?')]),
     el('label', {cls:'f', 'for':'teamSel'}, [bi('내 팀', 'Your team')]), teamSel,
     el('label', {cls:'f', 'for':'nameSel'}, [bi('내 이름', 'Your name')]), nameSel,
-    el('label', {cls:'f', 'for':'sid'}, [bi('학번', 'Student ID')]), sid,
+    sidLabel, sid,
     msgBox, go
   ]);
   app.appendChild(form);
@@ -294,7 +302,7 @@ function guide(open){
   var min = (S.cfg && S.cfg.minComment) || 10;
   return el('details', {cls:'guide', open: open ? 'open' : null}, [
     el('summary', null, [bi('평가 착안점', 'What to look for')]),
-    el('div', null, GROUPS.map(function(g){ return el('div', {cls:'gblock'}, [
+    el('div', null, GROUPS.map(function(g){ return el('div', {cls:'gbox'}, [
       el('div', {cls:'grp'}, [bi(g.ko, g.en)]),
       el('ol', {start:String(g.from + 1)}, CRITERIA.slice(g.from, g.to).map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); }))
     ]); })),
@@ -351,8 +359,9 @@ function reviewForm(t){
   function save(){ store(draftKey(t.id), d); }
   var box = el('div', {cls:'form'});
   box.appendChild(el('div', {cls:'scale'}, [el('span', {text:'1 매우 미흡 · Poor'}), el('span', {text:'3 보통 · Fair'}), el('span', {text:'5 매우 우수 · Excellent'})]));
+  var gbox = box;
   CRITERIA.forEach(function(c, i){
-    GROUPS.forEach(function(g){ if (g.from === i) box.appendChild(el('div', {cls:'grp'}, [bi(g.ko, g.en)])); });
+    GROUPS.forEach(function(g){ if (g.from === i){ gbox = el('div', {cls:'gbox'}, [el('div', {cls:'grp'}, [bi(g.ko, g.en)])]); box.appendChild(gbox); } });
     var seg = el('div', {cls:'seg', role:'radiogroup'});
     [1,2,3,4,5].forEach(function(v){
       seg.appendChild(el('button', {type:'button', cls: d.scores[i] === v ? 'on' : '', 'aria-pressed': d.scores[i] === v ? 'true' : 'false', disabled: locked ? 'disabled' : null, text:String(v), onclick:function(){
@@ -360,7 +369,7 @@ function reviewForm(t){
         Array.prototype.forEach.call(seg.children, function(b, j){ b.className = j === v-1 ? 'on' : ''; b.setAttribute('aria-pressed', j === v-1 ? 'true' : 'false'); });
       }}));
     });
-    box.appendChild(el('div', {cls:'crit'}, [el('div', {cls:'cq'}, [(i+1) + '. ' + c.ko, el('span', {cls:'en', text:c.en})]), seg]));
+    gbox.appendChild(el('div', {cls:'crit'}, [el('div', {cls:'cq'}, [(i+1) + '. ' + c.ko, el('span', {cls:'en', text:c.en})]), seg]));
   });
   var chips = el('div', {cls:'chips'});
   t.members.forEach(function(m){
