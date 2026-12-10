@@ -94,7 +94,7 @@ h3{margin:4px 0 8px;font-size:15px}
 (function(){
 'use strict';
 var API = window.PEER_API;
-var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '질문·동기', '분석 방법', '논의', '연구 흥미', '포스터 구성'];
+var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '질문·동기·배경', '분석 방법', '논의', '연구 흥미', '포스터 구성'];
 // criteria groups: [from, to) indexes into CN (same as GROUPS in index.html)
 var GROUPS = [{ko:'발표', from:0, to:3}, {ko:'연구 내용', from:3, to:8}];
 var GN = GROUPS.map(function(g){ return g.ko + ' 평균 (C' + (g.from + 1) + '–C' + g.to + ')'; });
