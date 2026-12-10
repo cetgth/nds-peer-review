@@ -22,7 +22,7 @@ button.ghost{background:#fff;color:var(--acc)}
 button.warn{background:#fff;color:var(--err);border-color:var(--err)}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
 .pill.open{background:var(--acc-soft);color:var(--acc)}.pill.closed{background:var(--err-soft);color:var(--err)}.pill.before{background:#fef6e4;color:var(--warn)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tile .v{font-size:24px;font-weight:700}
 .tile .k{color:var(--muted);font-size:12.5px}
@@ -210,7 +210,7 @@ function render(){
   var full = st.stu.filter(function(p){ return p.n >= p.req; }).length;
   var zero = st.stu.filter(function(p){ return p.n === 0; }).length;
   var tiles = $('tiles'); tiles.textContent = '';
-  [[st.nStuRev + ' / ' + st.needStu, '학생 평가 제출 / 전체 필요 수'], [full + ' / ' + st.stu.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생'], [st.req, '학생 1명이 평가할 팀 수 (자기 팀 제외)']]
+  [[st.nStuRev + ' / ' + st.needStu, '학생 평가 제출 / 전체 필요 수'], [full + ' / ' + st.stu.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생']]
     .forEach(function(x){ tiles.appendChild(el('div', {cls:'tile'}, [el('div', {cls:'v', text:String(x[0])}), el('div', {cls:'k', text:x[1]})])); });
 
   // participation
