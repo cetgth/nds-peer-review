@@ -51,6 +51,11 @@ details.guide summary::-webkit-details-marker{display:none}
 details.guide summary:after{content:"▾";float:right;color:var(--muted)}
 details.guide[open] summary:after{content:"▴"}
 .guide ol{margin:0 0 6px;padding-left:20px}
+.grp{margin:22px 0 0;padding:0 0 6px;border-bottom:1px solid var(--line);color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.02em}
+.grp .en{color:var(--acc);opacity:.75;font-weight:600}
+.scale + .grp, .guide .grp:first-child{margin-top:8px}
+.grp + .crit{border-top:0}
+.guide .grp + ol{margin-top:8px}
 .guide li{margin:0 0 8px}
 .guide .rules{border-top:1px solid var(--line);padding:10px 0 12px;margin:0;font-size:14px;list-style:none}
 .guide .rules li{margin-bottom:6px;padding-left:14px;position:relative}
@@ -107,11 +112,16 @@ var CRITERIA = [
   {ko:'미리 써 온 스크립트를 읽지 않고 자신의 말로 설명했다', en:'Explained in their own words instead of reading a prepared script'},
   {ko:'복잡한 내용을 이해하기 쉽게 설명했다', en:'Made complex content easy to understand'},
   {ko:'팀원 모두 연구 내용을 제대로 이해하고 있었고, 설명력도 고르게 높았다', en:'Every team member understood the research and explained it equally well'},
-  {ko:'포스터 내용이 알차고 짜임새 있게 구성되었다', en:'The poster is substantive and well organized'},
-  {ko:'연구 내용이 흥미로웠다', en:'The research is interesting'},
   {ko:'연구 질문과 동기가 분명했다', en:'The research question and motivation were clear'},
   {ko:'분석 방법이 연구 질문에 잘 맞았다', en:'The analysis methods suited the research question'},
-  {ko:'결론이 결과에 근거했다', en:'Conclusions were supported by the results'}
+  {ko:'결론이 결과에 근거했다', en:'Conclusions were supported by the results'},
+  {ko:'연구 내용이 흥미로웠다', en:'The research is interesting'},
+  {ko:'포스터 내용이 알차고 짜임새 있게 구성되었다', en:'The poster is substantive and well organized'}
+];
+// criteria groups: [from, to) indexes into CRITERIA
+var GROUPS = [
+  {ko:'발표', en:'Presentation', from:0, to:3},
+  {ko:'연구 내용', en:'Research', from:3, to:8}
 ];
 var ERR = {
   not_found: ['명단에 없습니다. 팀과 이름을 확인하세요.', 'Not on the roster. Check your team and name.'],
@@ -282,7 +292,10 @@ function guide(open){
   var min = (S.cfg && S.cfg.minComment) || 10;
   return el('details', {cls:'guide', open: open ? 'open' : null}, [
     el('summary', null, [bi('평가 착안점', 'What to look for')]),
-    el('ol', null, CRITERIA.map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); })),
+    el('div', null, GROUPS.map(function(g){ return el('div', null, [
+      el('div', {cls:'grp'}, [bi(g.ko, g.en)]),
+      el('ol', {start:String(g.from + 1)}, CRITERIA.slice(g.from, g.to).map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); }))
+    ]); })),
     el('ul', {cls:'rules'}, [
       el('li', null, [bi('자기 팀을 뺀 모든 팀을 평가하세요. 평가한 팀 수와 코멘트의 성실도가 점수에 들어갑니다.', 'Rate every team except your own. How many teams you rate and how careful your comments are count toward your grade.', true)]),
       el('li', null, [bi('저장한 평가는 사이트를 나갔다 다시 들어와도 그대로 남아 있고, 마감 전까지는 몇 번이든 수정할 수 있습니다.', 'Saved ratings stay even if you leave and come back, and you can edit them any number of times until the deadline.', true)]),
@@ -337,6 +350,7 @@ function reviewForm(t){
   var box = el('div', {cls:'form'});
   box.appendChild(el('div', {cls:'scale'}, [el('span', {text:'1 매우 미흡 · Poor'}), el('span', {text:'3 보통 · Fair'}), el('span', {text:'5 매우 우수 · Excellent'})]));
   CRITERIA.forEach(function(c, i){
+    GROUPS.forEach(function(g){ if (g.from === i) box.appendChild(el('div', {cls:'grp'}, [bi(g.ko, g.en)])); });
     var seg = el('div', {cls:'seg', role:'radiogroup'});
     [1,2,3,4,5].forEach(function(v){
       seg.appendChild(el('button', {type:'button', cls: d.scores[i] === v ? 'on' : '', 'aria-pressed': d.scores[i] === v ? 'true' : 'false', disabled: locked ? 'disabled' : null, text:String(v), onclick:function(){

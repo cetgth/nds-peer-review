@@ -92,7 +92,10 @@ h3{margin:4px 0 8px;font-size:15px}
 (function(){
 'use strict';
 var API = window.PEER_API;
-var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '포스터 구성', '연구 흥미', '질문·동기', '분석 방법', '결론 근거'];
+var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '질문·동기', '분석 방법', '결론 근거', '연구 흥미', '포스터 구성'];
+// criteria groups: [from, to) indexes into CN (same as GROUPS in index.html)
+var GROUPS = [{ko:'발표', from:0, to:3}, {ko:'연구 내용', from:3, to:8}];
+var GN = GROUPS.map(function(g){ return g.ko + ' 평균 (C' + (g.from + 1) + '–C' + g.to + ')'; });
 var D = null, timer = null;
 var $ = function(id){ return document.getElementById(id); };
 function el(tag, attrs, kids){
@@ -165,7 +168,8 @@ function stats(){
   var teams = D.teams.map(function(t){
     var rows = byTeam[t.id].rows;
     var crit = CN.map(function(_, i){ return mean(rows.map(function(r){ return r.scores[i]; })); });
-    return {t:t, n:rows.length, crit:crit, all:mean(rows.map(function(r){ return mean(r.scores); })), heard:byTeam[t.id].heard, rows:rows};
+    var grp = GROUPS.map(function(g){ return mean(rows.map(function(r){ return mean(r.scores.slice(g.from, g.to)); })); });
+    return {t:t, n:rows.length, crit:crit, grp:grp, all:mean(rows.map(function(r){ return mean(r.scores); })), heard:byTeam[t.id].heard, rows:rows};
   });
   return {req:req, part:part, teams:teams};
 }
@@ -205,10 +209,11 @@ function render(){
     var heard = Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' · ');
     tb2.appendChild(el('tr', null, [el('td', {text:x.t.id}), el('td', {text:x.t.name}), el('td', {cls:'num', text:String(x.n)})]
       .concat(x.crit.map(function(c){ return el('td', {cls:'num', text:f2(c)}); }))
+      .concat(x.grp.map(function(c){ return el('td', {cls:'num', style:'font-weight:700;background:#f3f7f6', text:f2(c)}); }))
       .concat([el('td', {cls:'num', style:'font-weight:700', text:f2(x.all)}), el('td', {text:heard || '—'})])));
   });
-  tt.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 3 + CN.length ? 'num' : '', text:h}); }))]), tb2]));
-  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 전체 평균 = 평가 1건마다 ' + CN.length + '개 항목 평균을 낸 뒤 평가들끼리 평균. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
+  tt.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(GN).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 3 + CN.length + GN.length ? 'num' : '', text:h}); }))]), tb2]));
+  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 발표 = C1–C3, 연구 내용 = C4–C8. 묶음 평균·전체 평균 = 평가 1건마다 해당 항목 평균을 낸 뒤 평가들끼리 평균. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
 
   // comments
   var tc = $('tab-cmt'); tc.textContent = '';
@@ -228,7 +233,7 @@ function csv(name, header, rows){
   document.body.appendChild(a); a.click(); a.remove();
 }
 $('csvPart').onclick = function(){ var st = stats(); csv('peer_review_participation.csv', ['팀', '이름', '학번', '평가한 팀 수', '평가할 팀 수', '수행률(%)', '코멘트 평균 글자 수', '마지막 제출'], st.part.map(function(p){ return [p.s.team, p.s.name, p.s.sid, p.n, p.req, p.req ? Math.round(100 * p.n / p.req) : 0, isNaN(p.clen) ? '' : p.clen, p.last]; })); };
-$('csvTeam').onclick = function(){ var st = stats(); csv('peer_review_team_results.csv', ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['전체 평균']).concat(['팀원별 설명 들음 횟수']), st.teams.map(function(x){ return [x.t.id, x.t.name, x.n].concat(x.crit.map(f2)).concat([f2(x.all), Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' / ')]); })); };
+$('csvTeam').onclick = function(){ var st = stats(); csv('peer_review_team_results.csv', ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(GN).concat(['전체 평균']).concat(['팀원별 설명 들음 횟수']), st.teams.map(function(x){ return [x.t.id, x.t.name, x.n].concat(x.crit.map(f2)).concat(x.grp.map(f2)).concat([f2(x.all), Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' / ')]); })); };
 $('csvAll').onclick = function(){ csv('peer_review_all.csv', ['제출 시각', '평가자 팀', '평가자', '학번', '대상 팀'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['들은 팀원', '코멘트', '수정 횟수']), D.reviews.map(function(r){ return [r.ts, r.team, r.name, r.sid, r.target].concat(r.scores).concat([r.heard.join(' / '), r.comment, r.edits]); })); };
 
 if ($('key').value) refresh();
