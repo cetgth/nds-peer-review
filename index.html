@@ -56,6 +56,8 @@ details.guide[open] summary:after{content:"▴"}
 .scale + .grp, .guide .grp:first-child{margin-top:8px}
 .grp + .crit{border-top:0}
 .guide .grp + ol{margin-top:8px}
+.crit + .grp, .gblock + .gblock{margin-top:30px;padding-top:24px;border-top:2px solid #d1d5db}
+.gblock + .gblock .grp{margin-top:0}
 .guide li{margin:0 0 8px}
 .guide .rules{border-top:1px solid var(--line);padding:10px 0 12px;margin:0;font-size:14px;list-style:none}
 .guide .rules li{margin-bottom:6px;padding-left:14px;position:relative}
@@ -292,7 +294,7 @@ function guide(open){
   var min = (S.cfg && S.cfg.minComment) || 10;
   return el('details', {cls:'guide', open: open ? 'open' : null}, [
     el('summary', null, [bi('평가 착안점', 'What to look for')]),
-    el('div', null, GROUPS.map(function(g){ return el('div', null, [
+    el('div', null, GROUPS.map(function(g){ return el('div', {cls:'gblock'}, [
       el('div', {cls:'grp'}, [bi(g.ko, g.en)]),
       el('ol', {start:String(g.from + 1)}, CRITERIA.slice(g.from, g.to).map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); }))
     ]); })),
