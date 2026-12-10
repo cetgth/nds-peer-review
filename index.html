@@ -74,7 +74,13 @@ details.guide[open] summary:after{content:"▴"}
 .tright{flex:none;text-align:right}
 .tts{color:var(--muted);font-size:11.5px;margin-top:3px}
 .form{border-top:1px solid var(--line);padding:4px 14px 16px}
-.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:10px 0 2px}
+.scale{display:flex;justify-content:space-between;gap:6px;margin:12px 0 2px;line-height:1.25}
+.scale span{display:flex;flex-direction:column;flex:1}
+.scale b{font-size:14px;font-weight:800}
+.scale small{font-size:12px;font-weight:600;opacity:.8}
+.scale .s1{color:var(--err);align-items:flex-start}
+.scale .s3{color:var(--warn);align-items:center}
+.scale .s5{color:var(--acc);align-items:flex-end}
 .crit{padding:12px 0 2px}
 .crit + .crit{border-top:1px dashed #eceef1}
 .cq{font-size:15px;font-weight:600}
@@ -358,7 +364,7 @@ function reviewForm(t){
   var min = S.cfg.minComment || 10;
   function save(){ store(draftKey(t.id), d); }
   var box = el('div', {cls:'form'});
-  box.appendChild(el('div', {cls:'scale'}, [el('span', {text:'1 매우 미흡 · Poor'}), el('span', {text:'3 보통 · Fair'}), el('span', {text:'5 매우 우수 · Excellent'})]));
+  box.appendChild(el('div', {cls:'scale'}, [['s1', '1 매우 미흡', 'Poor'], ['s3', '3 보통', 'Fair'], ['s5', '5 매우 우수', 'Excellent']].map(function(x){ return el('span', {cls:x[0]}, [el('b', {text:x[1]}), el('small', {text:x[2]})]); })));
   var gbox = box;
   CRITERIA.forEach(function(c, i){
     GROUPS.forEach(function(g){ if (g.from === i){ gbox = el('div', {cls:'gbox'}, [el('div', {cls:'grp'}, [bi(g.ko, g.en)])]); box.appendChild(gbox); } });
