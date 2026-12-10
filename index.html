@@ -108,8 +108,10 @@ var CRITERIA = [
   {ko:'복잡한 내용을 이해하기 쉽게 설명했다', en:'Made complex content easy to understand'},
   {ko:'팀원 모두 연구 내용을 제대로 이해하고 있었고, 설명력도 고르게 높았다', en:'Every team member understood the research and explained it equally well'},
   {ko:'포스터 내용이 알차고 짜임새 있게 구성되었다', en:'The poster is substantive and well organized'},
-  {ko:'연구 결과가 흥미로웠다', en:'The results are interesting'},
-  {ko:'질문에 정확하고 성실하게 답했다', en:'Answered questions accurately and thoughtfully'}
+  {ko:'연구 내용이 흥미로웠다', en:'The research is interesting'},
+  {ko:'연구 질문과 동기가 분명했다', en:'The research question and motivation were clear'},
+  {ko:'분석 방법이 연구 질문에 잘 맞았다', en:'The analysis methods suited the research question'},
+  {ko:'결론이 결과에 근거했다', en:'Conclusions were supported by the results'}
 ];
 var ERR = {
   not_found: ['명단에 없습니다. 팀과 이름을 확인하세요.', 'Not on the roster. Check your team and name.'],
@@ -325,7 +327,9 @@ function teamCard(t){
 
 function reviewForm(t){
   var rv = S.reviews[t.id];
-  var d = S.drafts[t.id] || load(draftKey(t.id)) || (rv ? {scores:rv.scores.slice(), heard:rv.heard.slice(), comment:rv.comment} : {scores:[0,0,0,0,0,0], heard:[], comment:''});
+  var d = S.drafts[t.id] || load(draftKey(t.id)) || (rv ? {scores:rv.scores.slice(), heard:rv.heard.slice(), comment:rv.comment} : {scores:[], heard:[], comment:''});
+  // always one score slot per criterion (older drafts or rows may have fewer)
+  d.scores = CRITERIA.map(function(_, i){ var v = Number(d.scores && d.scores[i]); return v >= 1 && v <= 5 ? v : 0; });
   S.drafts[t.id] = d;
   var locked = S.state !== 'open';
   var min = S.cfg.minComment || 10;

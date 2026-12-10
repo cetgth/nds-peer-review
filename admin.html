@@ -92,7 +92,7 @@ h3{margin:4px 0 8px;font-size:15px}
 (function(){
 'use strict';
 var API = window.PEER_API;
-var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '포스터 구성', '결과 흥미', '질의응답'];
+var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '포스터 구성', '연구 흥미', '질문·동기', '분석 방법', '결론 근거'];
 var D = null, timer = null;
 var $ = function(id){ return document.getElementById(id); };
 function el(tag, attrs, kids){
@@ -207,8 +207,8 @@ function render(){
       .concat(x.crit.map(function(c){ return el('td', {cls:'num', text:f2(c)}); }))
       .concat([el('td', {cls:'num', style:'font-weight:700', text:f2(x.all)}), el('td', {text:heard || '—'})])));
   });
-  tt.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 9 ? 'num' : '', text:h}); }))]), tb2]));
-  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 전체 평균 = 평가 1건마다 6개 항목 평균을 낸 뒤 평가들끼리 평균. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
+  tt.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 3 + CN.length ? 'num' : '', text:h}); }))]), tb2]));
+  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 전체 평균 = 평가 1건마다 ' + CN.length + '개 항목 평균을 낸 뒤 평가들끼리 평균. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
 
   // comments
   var tc = $('tab-cmt'); tc.textContent = '';
