@@ -58,10 +58,12 @@ details.guide[open] summary:after{content:"▴"}
 .team{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .team.is-done{border-color:#b9ddd7}
 .thead{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;width:100%;text-align:left;background:none;border:0;color:inherit}
-.tnum{flex:none;width:34px;height:34px;border-radius:10px;background:#f1f2f4;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.tnum{flex:none;min-width:46px;padding:0 7px;height:34px;border-radius:10px;background:#f1f2f4;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
 .team.is-done .tnum{background:var(--acc);color:#fff}
 .tmain{flex:1;min-width:0}
 .tname{font-weight:700}
+.tname.ttl{font-size:15px;font-weight:600;line-height:1.35}
+.team:not(.is-open) .tname.ttl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ttitle{color:var(--muted);font-size:13.5px;margin-top:2px}
 .tright{flex:none;text-align:right}
 .tts{color:var(--muted);font-size:11.5px;margin-top:3px}
@@ -104,7 +106,7 @@ var API = window.PEER_API;
 var CRITERIA = [
   {ko:'미리 써 온 스크립트를 읽지 않고 자신의 말로 설명했다', en:'Explained in their own words instead of reading a prepared script'},
   {ko:'복잡한 내용을 이해하기 쉽게 설명했다', en:'Made complex content easy to understand'},
-  {ko:'팀원 모두의 설명력이 고르게 높았다', en:'Every team member explained equally well'},
+  {ko:'팀원 모두 연구 내용을 제대로 이해하고 있었고, 설명력도 고르게 높았다', en:'Every team member understood the research and explained it equally well'},
   {ko:'포스터 내용이 알차고 짜임새 있게 구성되었다', en:'The poster is substantive and well organized'},
   {ko:'연구 결과가 흥미로웠다', en:'The results are interesting'},
   {ko:'질문에 정확하고 성실하게 답했다', en:'Answered questions accurately and thoughtfully'}
@@ -211,6 +213,8 @@ function loadConfig(first){
     } else if (S.me && S.openId === null) renderMain();
   });
 }
+function teamNo(id){ return /^\d+$/.test(id) ? id + '팀' : id; }
+function teamLabel(t){ return teamNo(t.id) + (t.name ? ' · ' + t.name : ''); }
 function findTeam(id){ var t = S.cfg.teams; for (var i = 0; i < t.length; i++) if (t[i].id === id) return t[i]; return null; }
 setInterval(function(){ if (S.cfg && !S.saving) loadConfig(false).catch(function(){}); }, 60000);
 
@@ -220,7 +224,7 @@ function renderLogin(msg){
   app.textContent = '';
   var c = S.cfg, saved = load('npr_me') || {};
   var teamSel = el('select', {id:'teamSel'}, [el('option', {value:'', text:'— 팀 선택 / Select your team —'})].concat(c.teams.map(function(t){
-    return el('option', {value:t.id, text: t.id + '팀 · ' + t.name});
+    return el('option', {value:t.id, text: teamLabel(t)});
   })));
   var nameSel = el('select', {id:'nameSel'});
   var sid = el('input', {type:'tel', id:'sid', inputmode:'numeric', autocomplete:'off', placeholder:'예: 20231234'});
@@ -291,7 +295,7 @@ function renderMain(){
   app.textContent = '';
   var myTeam = findTeam(S.me.team);
   app.appendChild(el('div', {cls:'me'}, [
-    el('span', null, [el('b', {text:S.me.name}), ' · ' + S.me.team + '팀' + (myTeam ? ' ' + myTeam.name : '')]),
+    el('span', null, [el('b', {text:S.me.name}), ' · ' + (myTeam ? teamLabel(myTeam) : teamNo(S.me.team))]),
     el('button', {cls:'link', type:'button', text:'다른 사람으로 · Switch user', onclick:function(){ store('npr_me', {team:S.me.team}); renderLogin(); }})
   ]));
   if (S.state === 'closed') app.appendChild(el('div', {cls:'closedbox'}, [bi('평가가 마감되었습니다. 제출한 내용은 저장되어 있습니다.', 'Peer review is closed. Your submitted ratings are saved.', true)]));
@@ -302,13 +306,13 @@ function renderMain(){
 
 function teamCard(t){
   var rv = S.reviews[t.id], done = !!rv, isOpen = S.openId === t.id;
-  var card = el('div', {cls:'team' + (done ? ' is-done' : ''), id:'team-' + t.id});
+  var card = el('div', {cls:'team' + (done ? ' is-done' : '') + (isOpen ? ' is-open' : ''), id:'team-' + t.id});
   var head = el('button', {cls:'thead', type:'button', 'aria-expanded': isOpen ? 'true' : 'false', onclick:function(){
     S.openId = isOpen ? null : t.id; renderMain();
     if (!isOpen){ var c = document.getElementById('team-' + t.id); if (c) c.scrollIntoView({block:'start', behavior:'smooth'}); }
   }}, [
     el('div', {cls:'tnum', text:t.id}),
-    el('div', {cls:'tmain'}, [el('div', {cls:'tname', text:t.name}), t.title ? el('div', {cls:'ttitle', text:t.title}) : null]),
+    el('div', {cls:'tmain'}, [el('div', {cls:'tname' + (!t.name && t.title ? ' ttl' : ''), text:t.name || t.title || t.members.join(' · ')}), (t.name && t.title) || (t.name || t.title) ? el('div', {cls:'ttitle', text: t.name && t.title ? t.title : t.members.join(' · ')}) : null]),
     el('div', {cls:'tright'}, [
       el('span', {cls:'pill ' + (done ? 'done' : 'todo'), text: done ? '완료 ✓' : '미평가'}),
       done ? el('div', {cls:'tts', text: rv.ts.slice(11, 16) + (isOpen ? '' : ' · 수정 가능')}) : null
@@ -374,7 +378,7 @@ function reviewForm(t){
       S.reviews[t.id] = {ts:r.ts, scores:d.scores.slice(), heard:d.heard.slice(), comment:d.comment};
       delete S.drafts[t.id]; store(draftKey(t.id), null);
       S.openId = null; renderMain();
-      toast(t.id + '팀 저장됨 · Saved  ' + Object.keys(S.reviews).length + '/' + S.required);
+      toast(teamNo(t.id) + ' 저장됨 · Saved  ' + Object.keys(S.reviews).length + '/' + S.required);
       var c = document.getElementById('team-' + t.id); if (c) c.scrollIntoView({block:'center'});
     }).catch(function(){
       S.saving = false; btn.disabled = false; btn.textContent = rv ? '수정 저장 · Save changes' : '저장 · Save';

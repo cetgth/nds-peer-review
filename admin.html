@@ -92,7 +92,7 @@ h3{margin:4px 0 8px;font-size:15px}
 (function(){
 'use strict';
 var API = window.PEER_API;
-var CN = ['자기 말로', '쉽게 설명', '팀원 고르게', '포스터 구성', '결과 흥미', '질의응답'];
+var CN = ['자기 말로', '쉽게 설명', '팀원 모두 이해·설명', '포스터 구성', '결과 흥미', '질의응답'];
 var D = null, timer = null;
 var $ = function(id){ return document.getElementById(id); };
 function el(tag, attrs, kids){
@@ -213,10 +213,10 @@ function render(){
   // comments
   var tc = $('tab-cmt'); tc.textContent = '';
   st.teams.forEach(function(x){
-    tc.appendChild(el('h3', {text:x.t.id + '팀 · ' + x.t.name + '  (' + x.n + '건)'}));
+    tc.appendChild(el('h3', {text:(/^\d+$/.test(x.t.id) ? x.t.id + '팀' : x.t.id) + (x.t.name ? ' · ' + x.t.name : '') + '  (' + x.n + '건)'}));
     if (!x.rows.length) tc.appendChild(el('div', {cls:'muted cm', text:'아직 없음'}));
     x.rows.forEach(function(r){
-      tc.appendChild(el('div', {cls:'cm'}, [el('div', {text:r.comment}), el('div', {cls:'who', text:r.team + '팀 ' + r.name + ' · 평균 ' + f2(mean(r.scores)) + ' · ' + r.ts.slice(11, 16)})]));
+      tc.appendChild(el('div', {cls:'cm'}, [el('div', {text:r.comment}), el('div', {cls:'who', text:r.team + ' ' + r.name + ' · 평균 ' + f2(mean(r.scores)) + ' · ' + r.ts.slice(11, 16)})]));
     });
   });
 }
