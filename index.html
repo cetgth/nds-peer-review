@@ -137,6 +137,7 @@ var ERR = {
   closed: ['평가가 마감되었습니다.', 'Peer review is closed.'],
   not_open: ['아직 평가 시작 전입니다.', 'Peer review has not opened yet.'],
   own_team: ['자기 팀은 평가하지 않습니다.', 'You do not rate your own team.'],
+  other_div: ['UG 팀은 UG 팀끼리, G 팀은 G 팀끼리만 평가합니다.', 'UG teams rate only UG teams, and G teams rate only G teams.'],
   bad_target: ['팀 정보가 바뀌었습니다. 새로고침하세요.', 'The team list changed. Please reload.'],
   bad_scores: ['모든 항목에 점수를 주세요.', 'Give a score for every item.'],
   heard_required: ['설명을 들은 팀원을 한 명 이상 고르세요.', 'Pick at least one member you heard.'],
@@ -294,7 +295,7 @@ function doLogin(me, auto, onFail){
       if (onFail) onFail(m); else renderLogin(m);
       return;
     }
-    S.me = me; S.reviews = r.reviews || {}; S.required = r.required; S.openId = null;
+    S.me = me; S.reviews = r.reviews || {}; S.required = r.required; S.targets = r.targets || null; S.openId = null;
     store('npr_me', me);
     renderMain();
   }).catch(function(){
@@ -313,7 +314,8 @@ function guide(open){
       el('ol', {start:String(g.from + 1)}, CRITERIA.slice(g.from, g.to).map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); }))
     ]); })),
     el('ul', {cls:'rules'}, [
-      el('li', null, [bi('자기 팀을 뺀 모든 팀을 평가하세요. 평가한 팀 수와 코멘트의 성실도가 점수에 들어갑니다.', 'Rate every team except your own. How many teams you rate and how careful your comments are count toward your grade.', true)]),
+      el('li', null, [bi('UG 팀은 UG 팀끼리, G 팀은 G 팀끼리만 평가합니다. 자기 팀을 뺀 같은 과정 팀을 모두 평가하세요. 평가한 팀 수와 코멘트의 성실도가 점수에 들어갑니다.', 'UG teams rate only UG teams, and G teams rate only G teams. Rate every other team in your own track. How many teams you rate and how careful your comments are count toward your grade.', true)]),
+      el('li', null, [bi('나머지 팀 포스터는 시간 여유가 있으면 자유롭게 둘러보세요(평가하지 않음).', 'If you have time, feel free to visit the other posters as well (no rating needed).', true)]),
       el('li', null, [bi('저장한 평가는 사이트를 나갔다 다시 들어와도 그대로 남아 있고, 마감 전까지는 몇 번이든 수정할 수 있습니다.', 'Saved ratings stay even if you leave and come back, and you can edit them any number of times until the deadline.', true)]),
       el('li', null, [bi('코멘트는 ' + min + '자 이상, 좋았던 점이나 개선할 점을 구체적으로 써 주세요.', 'Comments need at least ' + min + ' characters: a concrete strength or suggestion.', true)])
     ])
@@ -332,7 +334,12 @@ function renderMain(){
   if (S.state === 'closed') app.appendChild(el('div', {cls:'closedbox'}, [bi('평가가 마감되었습니다. 제출한 내용은 저장되어 있습니다.', 'Peer review is closed. Your submitted ratings are saved.', true)]));
   if (S.state === 'before') app.appendChild(el('div', {cls:'closedbox', style:'background:#fef6e4;color:var(--warn)'}, [bi('아직 시작 전입니다. 시작 시각에 다시 열어 주세요.', 'Not open yet. Come back at the start time.', true)]));
   app.appendChild(guide(false));
-  S.cfg.teams.forEach(function(t){ if (t.id !== S.me.team) app.appendChild(teamCard(t)); });
+  rateList().forEach(function(t){ app.appendChild(teamCard(t)); });
+}
+
+// teams this rater rates: the server's list (same track: UG with UG, G with G; 교수·TA all)
+function rateList(){
+  return S.cfg.teams.filter(function(t){ return S.targets ? S.targets.indexOf(t.id) >= 0 : t.id !== S.me.team; });
 }
 
 function teamCard(t){

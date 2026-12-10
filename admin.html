@@ -156,6 +156,9 @@ Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-tab]')
 
 // a rater whose group is not a rated team (e.g. 교수·TA) rates every team
 function isTeam(id){ return D.teams.some(function(t){ return t.id === id; }); }
+// students rate only teams in their own track (UG with UG, G with G): same prefix before the number
+function div(id){ return String(id).replace(/\d+$/, ''); }
+function nTargets(team){ return isTeam(team) ? D.teams.filter(function(t){ return t.id !== team && div(t.id) === div(team); }).length : D.teams.length; }
 function teamStats(reviews){
   var byTeam = {};
   D.teams.forEach(function(t){ byTeam[t.id] = {t:t, rows:[], heard:{}}; t.members.forEach(function(m){ byTeam[t.id].heard[m] = 0; }); });
@@ -176,11 +179,12 @@ function stats(){
   var part = D.students.map(function(s){
     var staff = !isTeam(s.team), rs = byRater[s.team + '|' + s.name] || [];
     var last = rs.reduce(function(a, r){ return r.ts > a ? r.ts : a; }, '');
-    return {s:s, staff:staff, n:rs.length, req: staff ? nT : nT - 1, clen:Math.round(mean(rs.map(function(r){ return r.comment.length; }))), last:last};
+    return {s:s, staff:staff, n:rs.length, req: nTargets(s.team), clen:Math.round(mean(rs.map(function(r){ return r.comment.length; }))), last:last};
   });
   var stuRev = D.reviews.filter(function(r){ return isTeam(r.team); });
   var staffRev = D.reviews.filter(function(r){ return !isTeam(r.team); });
-  return {req:nT - 1, part:part, stu:part.filter(function(p){ return !p.staff; }), nStuRev:stuRev.length,
+  var stu = part.filter(function(p){ return !p.staff; });
+  return {needStu:stu.reduce(function(a, p){ return a + p.req; }, 0), part:part, stu:stu, nStuRev:stuRev.length,
           teams:teamStats(stuRev), staffTeams:teamStats(staffRev), nStaffRev:staffRev.length, all:teamStats(D.reviews)};
 }
 
@@ -206,7 +210,7 @@ function render(){
   var full = st.stu.filter(function(p){ return p.n >= p.req; }).length;
   var zero = st.stu.filter(function(p){ return p.n === 0; }).length;
   var tiles = $('tiles'); tiles.textContent = '';
-  [[st.nStuRev + ' / ' + (st.stu.length * st.req), '학생 평가 제출 / 전체 필요 수'], [full + ' / ' + st.stu.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생'], [st.req, '학생 1명이 평가할 팀 수 (자기 팀 제외)']]
+  [[st.nStuRev + ' / ' + st.needStu, '학생 평가 제출 / 전체 필요 수'], [full + ' / ' + st.stu.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생'], [st.req, '학생 1명이 평가할 팀 수 (자기 팀 제외)']]
     .forEach(function(x){ tiles.appendChild(el('div', {cls:'tile'}, [el('div', {cls:'v', text:String(x[0])}), el('div', {cls:'k', text:x[1]})])); });
 
   // participation
