@@ -220,13 +220,12 @@ function render(){
     var pct = p.req ? Math.round(100 * p.n / p.req) : 0;
     var bar = el('span', {cls:'bar'}, [el('i', {style:'width:' + Math.min(100, pct) + '%'})]);
     tb.appendChild(el('tr', {cls: (p.n < p.req ? 'low' : '') + (p.staff ? ' staff' : '')}, [
-      el('td', {text:p.s.team}), el('td', null, [p.s.name, p.s.en && /[\uAC00-\uD7A3]/.test(p.s.name) ? el('span', {cls:'muted', text:' ' + p.s.en}) : null]), el('td', {text:(p.s.sid || '—') + (p.s.bound ? ' *' : '')}),
+      el('td', {text:p.s.team}), el('td', null, [p.s.name, p.s.en && /[\uAC00-\uD7A3]/.test(p.s.name) ? el('span', {cls:'muted', text:' ' + p.s.en}) : null]), el('td', {text:p.s.sid || '—'}),
       el('td', {cls:'num'}, [p.n + ' / ' + p.req, bar]), el('td', {cls:'num', text:pct + '%'}),
       el('td', {cls:'num', text:isNaN(p.clen) ? '–' : String(p.clen)}), el('td', {text:p.last ? p.last.slice(5, 16) : '—'})
     ]));
   });
   tp.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '이름', '학번', '평가한 팀', '수행률', '코멘트 평균 글자 수', '마지막 제출'].map(function(h, i){ return el('th', {cls: i >= 3 && i <= 5 ? 'num' : '', text:h}); }))]), tb]));
-  tp.appendChild(el('div', {cls:'legend', text:'교수·TA 줄은 모든 팀(' + D.teams.length + '팀)을 평가하며 위 학생 통계에는 들어가지 않음. * 명단에 학번이 없어 처음 입력한 번호로 등록됨 (틀렸으면 시트 Students 탭의 "등록 학번" 칸을 지우면 다시 입력 가능). 붉은 줄 = 아직 모든 팀을 평가하지 않음.'}));
 
   // team results
   var tt = $('tab-team'); tt.textContent = '';
