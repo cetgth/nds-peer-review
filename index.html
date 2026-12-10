@@ -283,7 +283,7 @@ function guide(open){
     el('ol', null, CRITERIA.map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); })),
     el('ul', {cls:'rules'}, [
       el('li', null, [bi('자기 팀을 뺀 모든 팀을 평가하세요. 평가한 팀 수와 코멘트의 성실도가 점수에 들어갑니다.', 'Rate every team except your own. How many teams you rate and how careful your comments are count toward your grade.', true)]),
-      el('li', null, [bi('설명을 듣고 바로 평가하세요. 마감 전까지는 몇 번이든 고칠 수 있습니다.', 'Rate right after you listen. You can edit any rating until the deadline.', true)]),
+      el('li', null, [bi('설명을 듣고 바로 평가하세요. 저장한 평가는 사이트를 나갔다 다시 들어와도 그대로 남아 있고, 마감 전까지는 몇 번이든 수정할 수 있습니다.', 'Rate right after you listen. Saved ratings stay even if you leave and come back, and you can edit them until the deadline.', true)]),
       el('li', null, [bi('코멘트는 ' + min + '자 이상, 좋았던 점이나 개선할 점을 구체적으로 써 주세요.', 'Comments need at least ' + min + ' characters: a concrete strength or suggestion.', true)])
     ])
   ]);
