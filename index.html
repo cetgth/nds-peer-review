@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poster Peer Review · AI 기반 뇌과학 데이터 사이언스</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--card:#fff;--acc:#0f766e;--acc-soft:#e7f3f1;--err:#b91c1c;--err-soft:#fdecec;--ok:#15803d;--warn:#a16207}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+.en{color:var(--muted);font-size:.84em;font-weight:400}
+.blk{display:block}
+header.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:640px;margin:0 auto;padding:8px 14px 9px}
+.title{font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.course{color:var(--muted);font-size:11.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:13.5px;white-space:nowrap}
+.status .left{color:var(--muted)}
+.team{scroll-margin-top:var(--hh,120px)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill.open{background:var(--acc-soft);color:var(--acc)}
+.pill.closed{background:var(--err-soft);color:var(--err)}
+.pill.before{background:#fef6e4;color:var(--warn)}
+.pill.done{background:var(--acc-soft);color:var(--acc)}
+.pill.todo{background:#f1f2f4;color:var(--muted)}
+.prog{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.track{flex:1;height:8px;background:#eceef1;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--acc);width:0;transition:width .3s}
+main{max-width:640px;margin:0 auto;padding:12px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label.f{display:block;font-weight:600;margin:12px 0 6px;font-size:15px}
+select,input[type=text],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;background:var(--acc);color:#fff;margin-top:14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13.5px;padding:6px 0}
+.msg{margin-top:10px;font-size:14px;padding:9px 11px;border-radius:10px}
+.msg.err{background:var(--err-soft);color:var(--err)}
+.msg.ok{background:var(--acc-soft);color:var(--acc)}
+details.guide{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:12px}
+details.guide summary{padding:13px 0;font-weight:700;cursor:pointer;list-style:none}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary:after{content:"▾";float:right;color:var(--muted)}
+details.guide[open] summary:after{content:"▴"}
+.guide ol{margin:0 0 6px;padding-left:20px}
+.guide li{margin:0 0 8px}
+.guide .rules{border-top:1px solid var(--line);padding:10px 0 12px;margin:0;font-size:14px;list-style:none}
+.guide .rules li{margin-bottom:6px;padding-left:14px;position:relative}
+.guide .rules li:before{content:"•";position:absolute;left:0;color:var(--acc)}
+.team{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.team.is-done{border-color:#b9ddd7}
+.thead{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;width:100%;text-align:left;background:none;border:0;color:inherit}
+.tnum{flex:none;width:34px;height:34px;border-radius:10px;background:#f1f2f4;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.team.is-done .tnum{background:var(--acc);color:#fff}
+.tmain{flex:1;min-width:0}
+.tname{font-weight:700}
+.ttitle{color:var(--muted);font-size:13.5px;margin-top:2px}
+.tright{flex:none;text-align:right}
+.tts{color:var(--muted);font-size:11.5px;margin-top:3px}
+.form{border-top:1px solid var(--line);padding:4px 14px 16px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:10px 0 2px}
+.crit{padding:12px 0 2px}
+.crit + .crit{border-top:1px dashed #eceef1}
+.cq{font-size:15px;font-weight:600}
+.cq .en{display:block;margin-top:1px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.seg button{height:44px;border:1px solid #d1d5db;border-radius:10px;background:#fff;font-size:17px;font-weight:700;color:var(--ink)}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;color:var(--ink)}
+.seg button[disabled],.chip[disabled],textarea[disabled]{opacity:.45;cursor:default}
+.chip.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.count{text-align:right;font-size:12px;color:var(--muted);margin-top:4px}
+.count.low{color:var(--err)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+.me{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:10px;color:var(--muted)}
+.me b{color:var(--ink)}
+.closedbox{background:var(--err-soft);color:var(--err);border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:14.5px}
+.center{text-align:center;color:var(--muted);padding:40px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <div class="title"><span>포스터 발표 Peer Review</span><span class="course">AI 기반 뇌과학 데이터 사이언스</span></div>
+  <div class="status" id="status"></div>
+  <div class="prog" id="prog" hidden><div class="track"><div class="fill" id="fill"></div></div><span id="progtxt"></span></div>
+</div></header>
+<main id="app"><div class="center">불러오는 중… <span class="en">Loading…</span></div></main>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var API = window.PEER_API;
+var CRITERIA = [
+  {ko:'미리 써 온 스크립트를 읽지 않고 자신의 말로 설명했다', en:'Explained in their own words instead of reading a prepared script'},
+  {ko:'복잡한 내용을 이해하기 쉽게 설명했다', en:'Made complex content easy to understand'},
+  {ko:'팀원 모두의 설명력이 고르게 높았다', en:'Every team member explained equally well'},
+  {ko:'포스터 내용이 알차고 짜임새 있게 구성되었다', en:'The poster is substantive and well organized'},
+  {ko:'연구 결과가 흥미로웠다', en:'The results are interesting'},
+  {ko:'질문에 정확하고 성실하게 답했다', en:'Answered questions accurately and thoughtfully'}
+];
+var ERR = {
+  not_found: ['명단에 없습니다. 팀과 이름을 확인하세요.', 'Not on the roster. Check your team and name.'],
+  sid_required: ['학번을 입력하세요.', 'Enter your student ID.'],
+  sid_mismatch: ['이 이름으로 등록된 학번과 다릅니다. 조교에게 알려 주세요.', 'This ID does not match the one registered for this name. Please tell the TA.'],
+  closed: ['평가가 마감되었습니다.', 'Peer review is closed.'],
+  not_open: ['아직 평가 시작 전입니다.', 'Peer review has not opened yet.'],
+  own_team: ['자기 팀은 평가하지 않습니다.', 'You do not rate your own team.'],
+  bad_target: ['팀 정보가 바뀌었습니다. 새로고침하세요.', 'The team list changed. Please reload.'],
+  bad_scores: ['모든 항목에 점수를 주세요.', 'Give a score for every item.'],
+  heard_required: ['설명을 들은 팀원을 한 명 이상 고르세요.', 'Pick at least one member you heard.'],
+  bad_heard: ['팀원 정보가 바뀌었습니다. 새로고침하세요.', 'The member list changed. Please reload.'],
+  comment_short: ['코멘트를 {n}자 이상 써 주세요.', 'Write at least {n} characters.'],
+  network: ['저장하지 못했습니다. 네트워크를 확인하고 다시 눌러 주세요.', 'Could not save. Check your connection and tap again.'],
+  server: ['서버 오류가 났습니다. 잠시 후 다시 눌러 주세요.', 'Server error. Please try again in a moment.']
+};
+var S = {cfg:null, offset:0, me:null, reviews:{}, required:0, openId:null, drafts:{}, saving:false};
+var app = document.getElementById('app');
+
+/* ---------- small helpers ---------- */
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs){
+    if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'cls') e.className = attrs[k];
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(function(c){ if (c !== null && c !== undefined) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function bi(ko, en, block){ return el('span', null, [ko, ' ', el('span', {cls:'en' + (block ? ' blk' : ''), text:en})]); }
+function errText(code){
+  var m = ERR[code] || ERR.server; var n = (S.cfg && S.cfg.minComment) || 10;
+  return m[0].replace('{n}', n) + ' / ' + m[1].replace('{n}', n);
+}
+function toast(t){ var x = document.getElementById('toast'); x.textContent = t; x.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(function(){ x.classList.remove('show'); }, 2600); }
+function nowMs(){ return Date.now() + S.offset; }
+function kstHM(iso){ var d = new Date(Date.parse(iso) + 9*3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+function kstDate(iso){ var d = new Date(Date.parse(iso) + 9*3600e3); return (d.getUTCMonth()+1) + '/' + d.getUTCDate(); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function store(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function draftKey(t){ return 'npr_draft|' + S.me.team + '|' + S.me.name + '|' + t; }
+
+function apiGet(params){
+  var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+  return fetch(API + '?' + q, {cache:'no-store'}).then(function(r){ return r.json(); });
+}
+// POST as text/plain (no preflight). If the browser blocks it, send the same request as GET.
+function call(obj){
+  return fetch(API, {method:'POST', body:JSON.stringify(obj)}).then(function(r){ return r.json(); })
+    .catch(function(){ return apiGet({p: JSON.stringify(obj)}); });
+}
+
+/* ---------- status bar ---------- */
+function renderStatus(){
+  var box = document.getElementById('status'); box.textContent = '';
+  var c = S.cfg; if (!c) return;
+  var now = nowMs(), st = 'open';
+  if (c.openAt && now < Date.parse(c.openAt)) st = 'before';
+  if (c.closeAt && now > Date.parse(c.closeAt)) st = 'closed';
+  S.state = st;
+  var pill = {open:['진행 중','Open'], before:['시작 전','Not open yet'], closed:['마감','Closed']}[st];
+  box.appendChild(el('span', {cls:'pill ' + st, text: pill[0] + ' · ' + pill[1]}));
+  // date only when it is not today (KST)
+  function when(iso){ return (kstDate(iso) === kstDate(new Date(now).toISOString()) ? '' : kstDate(iso) + ' ') + kstHM(iso); }
+  if (st === 'before') box.appendChild(bi('시작 ' + when(c.openAt), 'Opens'));
+  if (c.closeAt && st !== 'before'){
+    box.appendChild(bi('마감 ' + when(c.closeAt), 'Deadline'));
+    if (st === 'open'){
+      var left = Math.max(0, Math.floor((Date.parse(c.closeAt) - now) / 1000));
+      var h = Math.floor(left/3600), m = Math.floor(left%3600/60), s = left%60;
+      var txt = h ? h + '시간 ' + m + '분 남음' : left < 600 ? m + ':' + pad(s) + ' 남음' : m + '분 남음';
+      var t = el('span', {cls:'left', text: '· ' + txt}); if (left < 600){ t.style.color = 'var(--err)'; t.style.fontWeight = '700'; }
+      box.appendChild(t);
+    }
+  }
+  var hdr = document.querySelector('header.top'); if (hdr) document.documentElement.style.setProperty('--hh', (hdr.offsetHeight + 8) + 'px');
+  var prog = document.getElementById('prog');
+  if (S.me){
+    var done = Object.keys(S.reviews).length;
+    prog.hidden = false;
+    document.getElementById('fill').style.width = (S.required ? Math.min(100, 100*done/S.required) : 0) + '%';
+    document.getElementById('progtxt').textContent = '평가 완료 ' + done + ' / ' + S.required + ' 팀';
+  } else prog.hidden = true;
+}
+var lastState = null;
+setInterval(function(){ renderStatus(); if (S.me && lastState && S.state !== lastState) renderMain(); lastState = S.state; }, 1000);
+
+/* ---------- config ---------- */
+function loadConfig(first){
+  return apiGet({action:'config'}).then(function(c){
+    if (!c || !c.ok) throw new Error('cfg');
+    S.cfg = c; S.offset = Date.parse(c.now) - Date.now();
+    renderStatus(); lastState = S.state;
+    if (first){
+      var me = load('npr_me');
+      if (me && findTeam(me.team) && findTeam(me.team).members.indexOf(me.name) >= 0) doLogin(me, true);
+      else renderLogin();
+    } else if (S.me && S.openId === null) renderMain();
+  });
+}
+function findTeam(id){ var t = S.cfg.teams; for (var i = 0; i < t.length; i++) if (t[i].id === id) return t[i]; return null; }
+setInterval(function(){ if (S.cfg && !S.saving) loadConfig(false).catch(function(){}); }, 60000);
+
+/* ---------- login ---------- */
+function renderLogin(msg){
+  S.me = null; renderStatus();
+  app.textContent = '';
+  var c = S.cfg, saved = load('npr_me') || {};
+  var teamSel = el('select', {id:'teamSel'}, [el('option', {value:'', text:'— 팀 선택 / Select your team —'})].concat(c.teams.map(function(t){
+    return el('option', {value:t.id, text: t.id + '팀 · ' + t.name});
+  })));
+  var nameSel = el('select', {id:'nameSel'});
+  var sid = el('input', {type:'tel', id:'sid', inputmode:'numeric', autocomplete:'off', placeholder:'예: 20231234'});
+  function fillNames(){
+    nameSel.textContent = '';
+    nameSel.appendChild(el('option', {value:'', text:'— 이름 선택 / Select your name —'}));
+    var t = findTeam(teamSel.value); if (!t) return;
+    t.members.forEach(function(m){ nameSel.appendChild(el('option', {value:m, text:m})); });
+  }
+  teamSel.addEventListener('change', fillNames);
+  if (saved.team && findTeam(saved.team)){ teamSel.value = saved.team; fillNames(); if (saved.name) nameSel.value = saved.name; }
+  if (saved.sid) sid.value = saved.sid;
+  var msgBox = el('div', {cls:'msg err', hidden: msg ? null : 'hidden', text: msg || ''});
+  var go = el('button', {cls:'btn', type:'submit', text:'시작하기 · Start'});
+  var form = el('form', {cls:'card', onsubmit:function(ev){
+    ev.preventDefault();
+    var me = {team:teamSel.value, name:nameSel.value, sid:sid.value.replace(/\D/g,'')};
+    if (!me.team || !me.name){ msgBox.hidden = false; msgBox.textContent = '팀과 이름을 고르세요. / Select your team and name.'; return; }
+    if (!me.sid){ msgBox.hidden = false; msgBox.textContent = errText('sid_required'); return; }
+    go.disabled = true; go.textContent = '확인 중… · Checking…';
+    doLogin(me, false, function(m){ go.disabled = false; go.textContent = '시작하기 · Start'; msgBox.hidden = false; msgBox.textContent = m; });
+  }}, [
+    el('div', {style:'font-weight:700;font-size:16px'}, [bi('내 정보 입력', 'Who are you?')]),
+    el('label', {cls:'f', 'for':'teamSel'}, [bi('내 팀', 'Your team')]), teamSel,
+    el('label', {cls:'f', 'for':'nameSel'}, [bi('내 이름', 'Your name')]), nameSel,
+    el('label', {cls:'f', 'for':'sid'}, [bi('학번', 'Student ID')]), sid,
+    msgBox, go
+  ]);
+  app.appendChild(form);
+  app.appendChild(guide(true));
+}
+
+function doLogin(me, auto, onFail){
+  if (auto){ app.textContent = ''; app.appendChild(el('div', {cls:'center'}, [bi('불러오는 중…', 'Loading…')])); }
+  call({action:'login', team:me.team, name:me.name, sid:me.sid}).then(function(r){
+    if (!r || !r.ok){
+      if (r && (r.error === 'sid_mismatch' || r.error === 'not_found')) store('npr_me', {team:me.team, name:me.name});
+      var m = errText(r && r.error);
+      if (onFail) onFail(m); else renderLogin(m);
+      return;
+    }
+    S.me = me; S.reviews = r.reviews || {}; S.required = r.required; S.openId = null;
+    store('npr_me', me);
+    renderMain();
+  }).catch(function(){
+    var m = errText('network');
+    if (onFail) onFail(m); else renderLogin(m);
+  });
+}
+
+/* ---------- guide ---------- */
+function guide(open){
+  var min = (S.cfg && S.cfg.minComment) || 10;
+  return el('details', {cls:'guide', open: open ? 'open' : null}, [
+    el('summary', null, [bi('평가 착안점', 'What to look for')]),
+    el('ol', null, CRITERIA.map(function(c){ return el('li', null, [c.ko, el('span', {cls:'en blk', text:c.en})]); })),
+    el('ul', {cls:'rules'}, [
+      el('li', null, [bi('자기 팀을 뺀 모든 팀을 평가하세요. 평가한 팀 수와 코멘트의 성실도가 점수에 들어갑니다.', 'Rate every team except your own. How many teams you rate and how careful your comments are count toward your grade.', true)]),
+      el('li', null, [bi('설명을 듣고 바로 평가하세요. 마감 전까지는 몇 번이든 고칠 수 있습니다.', 'Rate right after you listen. You can edit any rating until the deadline.', true)]),
+      el('li', null, [bi('코멘트는 ' + min + '자 이상, 좋았던 점이나 개선할 점을 구체적으로 써 주세요.', 'Comments need at least ' + min + ' characters: a concrete strength or suggestion.', true)])
+    ])
+  ]);
+}
+
+/* ---------- main ---------- */
+function renderMain(){
+  renderStatus();
+  app.textContent = '';
+  var myTeam = findTeam(S.me.team);
+  app.appendChild(el('div', {cls:'me'}, [
+    el('span', null, [el('b', {text:S.me.name}), ' · ' + S.me.team + '팀' + (myTeam ? ' ' + myTeam.name : '')]),
+    el('button', {cls:'link', type:'button', text:'다른 사람으로 · Switch user', onclick:function(){ store('npr_me', {team:S.me.team}); renderLogin(); }})
+  ]));
+  if (S.state === 'closed') app.appendChild(el('div', {cls:'closedbox'}, [bi('평가가 마감되었습니다. 제출한 내용은 저장되어 있습니다.', 'Peer review is closed. Your submitted ratings are saved.', true)]));
+  if (S.state === 'before') app.appendChild(el('div', {cls:'closedbox', style:'background:#fef6e4;color:var(--warn)'}, [bi('아직 시작 전입니다. 시작 시각에 다시 열어 주세요.', 'Not open yet. Come back at the start time.', true)]));
+  app.appendChild(guide(false));
+  S.cfg.teams.forEach(function(t){ if (t.id !== S.me.team) app.appendChild(teamCard(t)); });
+}
+
+function teamCard(t){
+  var rv = S.reviews[t.id], done = !!rv, isOpen = S.openId === t.id;
+  var card = el('div', {cls:'team' + (done ? ' is-done' : ''), id:'team-' + t.id});
+  var head = el('button', {cls:'thead', type:'button', 'aria-expanded': isOpen ? 'true' : 'false', onclick:function(){
+    S.openId = isOpen ? null : t.id; renderMain();
+    if (!isOpen){ var c = document.getElementById('team-' + t.id); if (c) c.scrollIntoView({block:'start', behavior:'smooth'}); }
+  }}, [
+    el('div', {cls:'tnum', text:t.id}),
+    el('div', {cls:'tmain'}, [el('div', {cls:'tname', text:t.name}), t.title ? el('div', {cls:'ttitle', text:t.title}) : null]),
+    el('div', {cls:'tright'}, [
+      el('span', {cls:'pill ' + (done ? 'done' : 'todo'), text: done ? '완료 ✓' : '미평가'}),
+      done ? el('div', {cls:'tts', text: rv.ts.slice(11, 16) + (isOpen ? '' : ' · 수정 가능')}) : null
+    ])
+  ]);
+  card.appendChild(head);
+  if (isOpen) card.appendChild(reviewForm(t));
+  return card;
+}
+
+function reviewForm(t){
+  var rv = S.reviews[t.id];
+  var d = S.drafts[t.id] || load(draftKey(t.id)) || (rv ? {scores:rv.scores.slice(), heard:rv.heard.slice(), comment:rv.comment} : {scores:[0,0,0,0,0,0], heard:[], comment:''});
+  S.drafts[t.id] = d;
+  var locked = S.state !== 'open';
+  var min = S.cfg.minComment || 10;
+  function save(){ store(draftKey(t.id), d); }
+  var box = el('div', {cls:'form'});
+  box.appendChild(el('div', {cls:'scale'}, [el('span', {text:'1 매우 미흡 · Poor'}), el('span', {text:'3 보통 · Fair'}), el('span', {text:'5 매우 우수 · Excellent'})]));
+  CRITERIA.forEach(function(c, i){
+    var seg = el('div', {cls:'seg', role:'radiogroup'});
+    [1,2,3,4,5].forEach(function(v){
+      seg.appendChild(el('button', {type:'button', cls: d.scores[i] === v ? 'on' : '', 'aria-pressed': d.scores[i] === v ? 'true' : 'false', disabled: locked ? 'disabled' : null, text:String(v), onclick:function(){
+        d.scores[i] = v; save();
+        Array.prototype.forEach.call(seg.children, function(b, j){ b.className = j === v-1 ? 'on' : ''; b.setAttribute('aria-pressed', j === v-1 ? 'true' : 'false'); });
+      }}));
+    });
+    box.appendChild(el('div', {cls:'crit'}, [el('div', {cls:'cq'}, [(i+1) + '. ' + c.ko, el('span', {cls:'en', text:c.en})]), seg]));
+  });
+  var chips = el('div', {cls:'chips'});
+  t.members.forEach(function(m){
+    chips.appendChild(el('button', {type:'button', cls:'chip' + (d.heard.indexOf(m) >= 0 ? ' on' : ''), disabled: locked ? 'disabled' : null, text:m, onclick:function(ev){
+      var k = d.heard.indexOf(m); if (k >= 0) d.heard.splice(k, 1); else d.heard.push(m); save();
+      ev.currentTarget.className = 'chip' + (d.heard.indexOf(m) >= 0 ? ' on' : '');
+    }}));
+  });
+  box.appendChild(el('label', {cls:'f'}, [bi('설명을 들은 팀원', 'Members you heard'), el('span', {cls:'en', text:' (여러 명 선택 가능 · pick all)'})]));
+  box.appendChild(chips);
+  var ta = el('textarea', {maxlength:'1000', placeholder:'좋았던 점 또는 개선할 점 / A strength or a suggestion', disabled: locked ? 'disabled' : null});
+  ta.value = d.comment || '';
+  var cnt = el('div', {cls:'count'});
+  function upd(){ var n = ta.value.trim().length; cnt.textContent = n + ' / 최소 ' + min + '자 (min ' + min + ')'; cnt.className = 'count' + (n < min ? ' low' : ''); }
+  ta.addEventListener('input', function(){ d.comment = ta.value; save(); upd(); });
+  upd();
+  box.appendChild(el('label', {cls:'f'}, [bi('코멘트', 'Comment')]));
+  box.appendChild(ta); box.appendChild(cnt);
+  var msg = el('div', {cls:'msg err', hidden:'hidden'});
+  var btn = el('button', {cls:'btn', type:'button', disabled: locked ? 'disabled' : null, text: rv ? '수정 저장 · Save changes' : '저장 · Save'});
+  btn.addEventListener('click', function(){
+    msg.hidden = true;
+    var miss = d.scores.indexOf(0);
+    var bad = miss >= 0 ? 'bad_scores' : !d.heard.length ? 'heard_required' : (d.comment || '').trim().length < min ? 'comment_short' : null;
+    if (bad){ msg.hidden = false; msg.textContent = errText(bad) + (miss >= 0 ? ' (' + (miss+1) + '번 / item ' + (miss+1) + ')' : ''); return; }
+    btn.disabled = true; btn.textContent = '저장 중… · Saving…'; S.saving = true;
+    call({action:'submit', team:S.me.team, name:S.me.name, sid:S.me.sid, target:t.id, scores:d.scores, heard:d.heard, comment:d.comment}).then(function(r){
+      S.saving = false;
+      if (!r || !r.ok){
+        btn.disabled = false; btn.textContent = rv ? '수정 저장 · Save changes' : '저장 · Save';
+        msg.hidden = false; msg.textContent = errText(r && r.error);
+        if (r && r.error === 'closed'){ loadConfig(false).catch(function(){}); }
+        return;
+      }
+      S.reviews[t.id] = {ts:r.ts, scores:d.scores.slice(), heard:d.heard.slice(), comment:d.comment};
+      delete S.drafts[t.id]; store(draftKey(t.id), null);
+      S.openId = null; renderMain();
+      toast(t.id + '팀 저장됨 · Saved  ' + Object.keys(S.reviews).length + '/' + S.required);
+      var c = document.getElementById('team-' + t.id); if (c) c.scrollIntoView({block:'center'});
+    }).catch(function(){
+      S.saving = false; btn.disabled = false; btn.textContent = rv ? '수정 저장 · Save changes' : '저장 · Save';
+      msg.hidden = false; msg.textContent = errText('network');
+    });
+  });
+  box.appendChild(msg); box.appendChild(btn);
+  if (rv) box.appendChild(el('div', {cls:'tts', style:'text-align:center;margin-top:8px', text:'마지막 저장 ' + rv.ts.slice(11, 16) + ' · Last saved'}));
+  return box;
+}
+
+/* ---------- start ---------- */
+function boot(){
+  if (!API || /YOUR_/.test(API)){ app.textContent = ''; app.appendChild(el('div', {cls:'center', text:'config.js 의 PEER_API 주소가 비어 있습니다.'})); return; }
+  loadConfig(true).catch(function(){
+    app.textContent = '';
+    app.appendChild(el('div', {cls:'card'}, [
+      el('div', null, [bi('서버에 연결하지 못했습니다.', 'Could not reach the server.', true)]),
+      el('button', {cls:'btn', type:'button', text:'다시 시도 · Retry', onclick:function(){ app.textContent = ''; app.appendChild(el('div', {cls:'center'}, [bi('불러오는 중…', 'Loading…')])); boot(); }})
+    ]));
+  });
+}
+boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peer Review 관리 · Admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--acc:#0f766e;--acc-soft:#e7f3f1;--err:#b91c1c;--err-soft:#fdecec;--warn:#a16207}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 18px 60px}
+h1{font-size:19px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{font:inherit;padding:7px 9px;border:1px solid #d1d5db;border-radius:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:7px 12px;font-weight:600}
+button.ghost{background:#fff;color:var(--acc)}
+button.warn{background:#fff;color:var(--err);border-color:var(--err)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.open{background:var(--acc-soft);color:var(--acc)}.pill.closed{background:var(--err-soft);color:var(--err)}.pill.before{background:#fef6e4;color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .v{font-size:24px;font-weight:700}
+.tile .k{color:var(--muted);font-size:12.5px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{background:#fff;color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafafa;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.low td{background:#fffafa}
+.bar{height:7px;background:#eceef1;border-radius:9px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-left:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.muted{color:var(--muted)}
+.cm{border-bottom:1px solid var(--line);padding:8px 0}
+.cm:last-child{border-bottom:0}
+.cm .who{color:var(--muted);font-size:12px}
+h3{margin:4px 0 8px;font-size:15px}
+.err{color:var(--err);margin-left:6px}
+.legend{color:var(--muted);font-size:12px;margin-top:8px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Poster Peer Review · 관리</h1>
+<div class="sub">AI 기반 뇌과학 데이터 사이언스 · 2026 가을 — 조교/교수 전용</div>
+
+<div class="card row" id="keyRow">
+  <label>관리 키 <input type="password" id="key" size="16" autocomplete="off"></label>
+  <button id="loadBtn">불러오기</button>
+  <label class="muted"><input type="checkbox" id="auto" checked> 30초마다 새로고침</label>
+  <span id="loadMsg" class="muted"></span>
+</div>
+
+<div id="body" hidden>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><b>평가 시간</b> <span id="statePill"></span> <span id="stateTxt" class="muted"></span></div>
+    <div class="row">
+      <label>시작 <input type="datetime-local" id="openAt"></label>
+      <label>마감 <input type="datetime-local" id="closeAt"></label>
+      <button id="saveTimes">시간 저장</button>
+      <button class="ghost" id="openNow">지금 열기</button>
+      <button class="warn" id="closeNow">지금 마감</button>
+      <span id="timeMsg" class="muted"></span>
+    </div>
+    <div class="legend">한국 시간(KST). 빈칸 = 제한 없음. 마감 후 60초까지는 네트워크 지연분으로 받아 줍니다.</div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="tabs">
+    <button data-tab="part" class="on">평가 참여</button>
+    <button data-tab="team">팀별 결과</button>
+    <button data-tab="cmt">코멘트</button>
+    <span style="flex:1"></span>
+    <button class="ghost" id="csvPart">참여 CSV</button>
+    <button class="ghost" id="csvTeam">팀 결과 CSV</button>
+    <button class="ghost" id="csvAll">전체 평가 CSV</button>
+  </div>
+  <div class="card" id="tab-part"></div>
+  <div class="card" id="tab-team" hidden></div>
+  <div class="card" id="tab-cmt" hidden></div>
+</div>
+</div>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var API = window.PEER_API;
+var CN = ['자기 말로', '쉽게 설명', '팀원 고르게', '포스터 구성', '결과 흥미', '질의응답'];
+var D = null, timer = null;
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs){ if (k === 'text') e.textContent = attrs[k]; else if (k === 'cls') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  (kids || []).forEach(function(c){ if (c !== null && c !== undefined) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function call(obj){
+  return fetch(API, {method:'POST', body:JSON.stringify(obj)}).then(function(r){ return r.json(); })
+    .catch(function(){ return fetch(API + '?p=' + encodeURIComponent(JSON.stringify(obj)), {cache:'no-store'}).then(function(r){ return r.json(); }); });
+}
+function mean(a){ return a.length ? a.reduce(function(s, x){ return s + x; }, 0) / a.length : NaN; }
+function f2(x){ return isNaN(x) ? '–' : x.toFixed(2); }
+function toLocal(iso){ if (!iso) return ''; var d = new Date(Date.parse(iso) + 9*3600e3); return d.toISOString().slice(0, 16); }
+function fromLocal(v){ return v ? v + ':00+09:00' : ''; }
+function kst(iso){ return iso ? toLocal(iso).replace('T', ' ') : '없음'; }
+
+$('key').value = localStorage.getItem('npr_admin_key') || '';
+$('loadBtn').onclick = function(){ localStorage.setItem('npr_admin_key', $('key').value.trim()); refresh(); };
+$('auto').onchange = schedule;
+function schedule(){ clearInterval(timer); if ($('auto').checked) timer = setInterval(refresh, 30000); }
+
+function refresh(){
+  $('loadMsg').textContent = '불러오는 중…';
+  return call({action:'admin', key:$('key').value.trim()}).then(function(r){
+    if (!r || !r.ok){ $('loadMsg').textContent = r && r.error === 'bad_key' ? '관리 키가 틀렸습니다.' : '오류: ' + (r && (r.msg || r.error)); return; }
+    D = r; $('body').hidden = false;
+    var t = new Date(); $('loadMsg').textContent = '갱신 ' + t.toTimeString().slice(0, 8);
+    render(); schedule();
+  }).catch(function(){ $('loadMsg').textContent = '서버에 연결하지 못했습니다.'; });
+}
+
+function setTimes(openAt, closeAt){
+  $('timeMsg').textContent = '저장 중…';
+  call({action:'settings', key:$('key').value.trim(), openAt:openAt, closeAt:closeAt}).then(function(r){
+    if (!r || !r.ok){ $('timeMsg').textContent = '실패: ' + (r && r.error); return; }
+    $('timeMsg').textContent = '저장됨'; refresh();
+  }).catch(function(){ $('timeMsg').textContent = '연결 실패'; });
+}
+$('saveTimes').onclick = function(){ setTimes(fromLocal($('openAt').value), fromLocal($('closeAt').value)); };
+$('openNow').onclick = function(){
+  var now = new Date().toISOString(), c = D && D.closeAt;
+  if (c && Date.parse(c) < Date.now()) c = '';
+  setTimes(now, c || '');
+};
+$('closeNow').onclick = function(){ if (confirmClose()) setTimes(D ? D.openAt : '', new Date().toISOString()); };
+function confirmClose(){ return $('closeNow').dataset.armed === '1' ? true : (arm(), false); }
+function arm(){ var b = $('closeNow'); b.dataset.armed = '1'; b.textContent = '한 번 더 누르면 마감'; setTimeout(function(){ b.dataset.armed = ''; b.textContent = '지금 마감'; }, 4000); }
+
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-tab]'), function(b){
+  b.onclick = function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-tab]'), function(x){ x.className = x === b ? 'on' : ''; $('tab-' + x.dataset.tab).hidden = x !== b; });
+  };
+});
+
+function stats(){
+  var req = D.teams.length - 1, byRater = {}, byTeam = {};
+  D.teams.forEach(function(t){ byTeam[t.id] = {t:t, rows:[], heard:{}}; t.members.forEach(function(m){ byTeam[t.id].heard[m] = 0; }); });
+  D.reviews.forEach(function(r){
+    var k = r.team + '|' + r.name; (byRater[k] = byRater[k] || []).push(r);
+    var bt = byTeam[r.target]; if (!bt) return;
+    bt.rows.push(r); r.heard.forEach(function(m){ if (m in bt.heard) bt.heard[m]++; });
+  });
+  var part = D.students.map(function(s){
+    var rs = byRater[s.team + '|' + s.name] || [];
+    var last = rs.reduce(function(a, r){ return r.ts > a ? r.ts : a; }, '');
+    return {s:s, n:rs.length, req:req, clen:Math.round(mean(rs.map(function(r){ return r.comment.length; }))), last:last};
+  });
+  var teams = D.teams.map(function(t){
+    var rows = byTeam[t.id].rows;
+    var crit = CN.map(function(_, i){ return mean(rows.map(function(r){ return r.scores[i]; })); });
+    return {t:t, n:rows.length, crit:crit, all:mean(rows.map(function(r){ return mean(r.scores); })), heard:byTeam[t.id].heard, rows:rows};
+  });
+  return {req:req, part:part, teams:teams};
+}
+
+function render(){
+  var st = stats();
+  $('statePill').className = 'pill ' + D.state; $('statePill').textContent = {open:'진행 중', before:'시작 전', closed:'마감'}[D.state];
+  $('stateTxt').textContent = '시작 ' + kst(D.openAt) + ' · 마감 ' + kst(D.closeAt);
+  if (document.activeElement !== $('openAt')) $('openAt').value = toLocal(D.openAt);
+  if (document.activeElement !== $('closeAt')) $('closeAt').value = toLocal(D.closeAt);
+
+  var full = st.part.filter(function(p){ return p.n >= p.req; }).length;
+  var zero = st.part.filter(function(p){ return p.n === 0; }).length;
+  var tiles = $('tiles'); tiles.textContent = '';
+  [[D.reviews.length + ' / ' + (st.part.length * st.req), '제출된 평가 / 전체 필요 수'], [full + ' / ' + st.part.length, '모든 팀 평가를 마친 학생'], [zero, '아직 한 팀도 평가하지 않은 학생'], [st.req, '학생 1명이 평가할 팀 수 (자기 팀 제외)']]
+    .forEach(function(x){ tiles.appendChild(el('div', {cls:'tile'}, [el('div', {cls:'v', text:String(x[0])}), el('div', {cls:'k', text:x[1]})])); });
+
+  // participation
+  var tp = $('tab-part'); tp.textContent = '';
+  var tb = el('tbody');
+  st.part.forEach(function(p){
+    var pct = p.req ? Math.round(100 * p.n / p.req) : 0;
+    var bar = el('span', {cls:'bar'}, [el('i', {style:'width:' + Math.min(100, pct) + '%'})]);
+    tb.appendChild(el('tr', {cls: p.n < p.req ? 'low' : ''}, [
+      el('td', {text:p.s.team}), el('td', {text:p.s.name}), el('td', {text:(p.s.sid || '—') + (p.s.bound ? ' *' : '')}),
+      el('td', {cls:'num'}, [p.n + ' / ' + p.req, bar]), el('td', {cls:'num', text:pct + '%'}),
+      el('td', {cls:'num', text:isNaN(p.clen) ? '–' : String(p.clen)}), el('td', {text:p.last ? p.last.slice(5, 16) : '—'})
+    ]));
+  });
+  tp.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '이름', '학번', '평가한 팀', '수행률', '코멘트 평균 글자 수', '마지막 제출'].map(function(h, i){ return el('th', {cls: i >= 3 && i <= 5 ? 'num' : '', text:h}); }))]), tb]));
+  tp.appendChild(el('div', {cls:'legend', text:'* 명단에 학번이 없어 학생이 처음 입력한 학번으로 등록됨 (틀렸으면 시트 Students 탭의 "등록 학번" 칸을 지우면 다시 입력 가능). 붉은 줄 = 아직 모든 팀을 평가하지 않음.'}));
+
+  // team results
+  var tt = $('tab-team'); tt.textContent = '';
+  var tb2 = el('tbody');
+  st.teams.forEach(function(x){
+    var heard = Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' · ');
+    tb2.appendChild(el('tr', null, [el('td', {text:x.t.id}), el('td', {text:x.t.name}), el('td', {cls:'num', text:String(x.n)})]
+      .concat(x.crit.map(function(c){ return el('td', {cls:'num', text:f2(c)}); }))
+      .concat([el('td', {cls:'num', style:'font-weight:700', text:f2(x.all)}), el('td', {text:heard || '—'})])));
+  });
+  tt.appendChild(el('table', null, [el('thead', null, [el('tr', null, ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['전체 평균', '팀원별 "설명 들음" 횟수']).map(function(h, i){ return el('th', {cls: i >= 2 && i <= 9 ? 'num' : '', text:h}); }))]), tb2]));
+  tt.appendChild(el('div', {cls:'legend', text:'점수 1–5 평균. 전체 평균 = 평가 1건마다 6개 항목 평균을 낸 뒤 평가들끼리 평균. "설명 들음" = 평가자가 고른 설명 들은 팀원 횟수 (0이면 발표에 거의 참여하지 않았을 수 있음).'}));
+
+  // comments
+  var tc = $('tab-cmt'); tc.textContent = '';
+  st.teams.forEach(function(x){
+    tc.appendChild(el('h3', {text:x.t.id + '팀 · ' + x.t.name + '  (' + x.n + '건)'}));
+    if (!x.rows.length) tc.appendChild(el('div', {cls:'muted cm', text:'아직 없음'}));
+    x.rows.forEach(function(r){
+      tc.appendChild(el('div', {cls:'cm'}, [el('div', {text:r.comment}), el('div', {cls:'who', text:r.team + '팀 ' + r.name + ' · 평균 ' + f2(mean(r.scores)) + ' · ' + r.ts.slice(11, 16)})]));
+    });
+  });
+}
+
+function csv(name, header, rows){
+  var esc = function(v){ v = v === null || v === undefined ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var text = '﻿' + [header].concat(rows).map(function(r){ return r.map(esc).join(','); }).join('\r\n');
+  var a = el('a', {href: URL.createObjectURL(new Blob([text], {type:'text/csv;charset=utf-8'})), download:name});
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$('csvPart').onclick = function(){ var st = stats(); csv('peer_review_participation.csv', ['팀', '이름', '학번', '평가한 팀 수', '평가할 팀 수', '수행률(%)', '코멘트 평균 글자 수', '마지막 제출'], st.part.map(function(p){ return [p.s.team, p.s.name, p.s.sid, p.n, p.req, p.req ? Math.round(100 * p.n / p.req) : 0, isNaN(p.clen) ? '' : p.clen, p.last]; })); };
+$('csvTeam').onclick = function(){ var st = stats(); csv('peer_review_team_results.csv', ['팀', '팀 이름', '평가 수'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['전체 평균']).concat(['팀원별 설명 들음 횟수']), st.teams.map(function(x){ return [x.t.id, x.t.name, x.n].concat(x.crit.map(f2)).concat([f2(x.all), Object.keys(x.heard).map(function(m){ return m + ' ' + x.heard[m]; }).join(' / ')]); })); };
+$('csvAll').onclick = function(){ csv('peer_review_all.csv', ['제출 시각', '평가자 팀', '평가자', '학번', '대상 팀'].concat(CN.map(function(c, i){ return 'C' + (i+1) + ' ' + c; })).concat(['들은 팀원', '코멘트', '수정 횟수']), D.reviews.map(function(r){ return [r.ts, r.team, r.name, r.sid, r.target].concat(r.scores).concat([r.heard.join(' / '), r.comment, r.edits]); })); };
+
+if ($('key').value) refresh();
+})();
+</script>
+</body>
+</html>
