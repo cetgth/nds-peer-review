@@ -143,7 +143,7 @@ var ERR = {
   other_div: ['UG 팀은 UG 팀끼리, G 팀은 G 팀끼리만 평가합니다.', 'UG teams rate only UG teams, and G teams rate only G teams.'],
   bad_target: ['팀 정보가 바뀌었습니다. 새로고침하세요.', 'The team list changed. Please reload.'],
   bad_scores: ['모든 항목에 점수를 주세요.', 'Give a score for every item.'],
-  heard_required: ['설명을 들은 팀원을 한 명 이상 고르세요.', 'Pick at least one member you heard.'],
+  heard_required: ['설명을 들은 팀원을 한 명 이상 고르세요.', 'Pick at least one member who presented to you.'],
   bad_heard: ['팀원 정보가 바뀌었습니다. 새로고침하세요.', 'The member list changed. Please reload.'],
   comment_short: ['코멘트를 {n}자 이상 써 주세요.', 'Write at least {n} characters.'],
   network: ['저장하지 못했습니다. 네트워크를 확인하고 다시 눌러 주세요.', 'Could not save. Check your connection and tap again.'],
@@ -297,7 +297,7 @@ function renderLogin(msg){
     go.disabled = true; go.textContent = '확인 중… · Checking…';
     doLogin(me, false, function(m){ go.disabled = false; go.textContent = '시작하기 · Start'; msgBox.hidden = false; msgBox.textContent = m; });
   }}, [
-    el('div', {style:'font-weight:700;font-size:16px'}, [bi('내 정보 입력', 'Who are you?')]),
+    el('div', {style:'font-weight:700;font-size:16px'}, [bi('내 정보 입력', 'Enter your information')]),
     el('label', {cls:'f', 'for':'teamSel'}, [bi('내 팀', 'Your team')]), teamSel,
     el('label', {cls:'f', 'for':'nameSel'}, [bi('내 이름', 'Your name')]), nameSel,
     sidLabel, sid,
@@ -416,7 +416,7 @@ function reviewForm(t){
       ev.currentTarget.className = 'chip' + (d.heard.indexOf(m) >= 0 ? ' on' : '');
     }}, [m, enShow(t, m) ? el('span', {cls:'cen', text:enShow(t, m)}) : null]));
   });
-  box.appendChild(el('label', {cls:'f'}, [bi('설명을 들은 팀원', 'Members you heard'), el('span', {cls:'en', text:' (여러 명 선택 가능 · pick all)'})]));
+  box.appendChild(el('label', {cls:'f'}, [bi('설명을 들은 팀원', 'Members who presented to you'), el('span', {cls:'en', text:' (여러 명 선택 가능 · select all that apply)'})]));
   box.appendChild(chips);
   var ta = el('textarea', {maxlength:'1000', placeholder:'좋았던 점 또는 개선할 점 / A strength or a suggestion', disabled: locked ? 'disabled' : null});
   ta.value = d.comment || '';
